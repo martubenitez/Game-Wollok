@@ -1,0 +1,97 @@
+import player.*
+import objetos.*
+import enemy.*
+import levels.*
+
+describe "Test de Personaje y llave" {
+  method initialize() {
+    admNiveles.nivelActual().iniciar()
+    player.llaves(0)
+    player.gameOver(false)
+    player.position(new Position(x = 1, y = 1))
+  }
+  test "Verifico que empieza en (1,1)" {
+    assert.equals(game.at(1,1), player.position())
+  }
+  
+  test "Verifico que no se puede mover por tener pared y queda en la misma posición" {
+    const pared = game.at(1,0)
+    player.position(game.at(1,1))
+    player.mover(pared, "abajo") //Lo intento mover para X=1 e Y=0 que es donde hay una pared y debería quedarse en 1,1
+    assert.equals(game.at(1,1), player.position())
+  }
+  test "El jugador no puede avanzar por la puerta sin la llave, se queda ahí" {
+    player.llaves(0)
+    player.position(game.at(3, 14))
+    player.mover(game.at(3, 15), "arriba")
+    assert.equals(game.at(3, 14), player.position())
+  }
+  test "El inventario del jugador aumenta al recoger la llave" {
+    player.llaves(0)  // reset
+    assert.equals(0, player.llaves()) //no tiene nada
+    player.recogerLlave() //recoge la llave
+    assert.equals(1, player.llaves()) //ahora tiene 1 
+    assert.that(player.tieneLlave())
+  }
+}
+
+describe "Victoria y derrota" {
+  method initialize(){
+    player.position(new Position(x = 1, y = 1))
+    player.llaves(0)
+    player.gameOver(false)    
+  }
+
+  test "Victoria" {
+    player.position(game.at(18, 19)) //lo ubico un paso antes
+    player.llaves(1) // le doy la llave por las dudas
+    player.mover(game.at(18, 20), "arriba") //lo muevo hacia arriba, cosa que pase al segundo nivel
+    assert.equals(1, admNiveles.laberintoActual()) // pasó al laberinto 2
+  }
+
+  test "Derrota" {
+    player.perdiste()//ejecuto el método que perdiste
+    assert.that(player.gameOver()) //verifico que realmente perdiste
+  }
+}
+
+describe "Enemigo" {
+  method initialize() {
+    player.position(new Position(x = 5, y = 5))
+  }
+  test "El enemigo se acerca al jugador en dirección Y" {
+    const enemigo = new Enemy(position = game.at(5, 8)) //el enemigo empieza 3 posiciones alejadas en Y
+    enemigo.findPlayer() //el enemigo se mueve para acercarse al enemigo
+    assert.equals(game.at(5, 7), enemigo.position()) //veo que se movió 1 casillero en Y
+    enemigo.findPlayer() //se vuelve a mover
+    assert.equals(game.at(5, 6), enemigo.position())//se acercó otra posición en Y
+  }
+  test "El enemigo se acerca al jugador en dirección X" {
+    const enemigo = new Enemy(position = game.at(8, 5))
+    enemigo.findPlayer()
+    assert.equals(game.at(7, 5), enemigo.position())
+    enemigo.findPlayer()
+    assert.equals(game.at(6, 5), enemigo.position())
+  }
+}
+
+describe "Vidas" {
+  method initialize() {
+    player.position(new Position(x = 1, y = 1))
+    player.llaves(0)
+    player.gameOver(false)
+    player.vidas(3)
+    admNiveles.nivelActual().iniciar()
+  }
+  test "Al perder una vida, le quedan 2" {
+    admNiveles.jugadorPierdeVida()
+    assert.equals(2, player.vidas())
+  }
+
+  test "Al perder las 3 vidas, el jugador pierde el juego" {
+    admNiveles.jugadorPierdeVida()
+    admNiveles.jugadorPierdeVida()
+    admNiveles.jugadorPierdeVida()
+    assert.that(player.gameOver())
+  }
+}

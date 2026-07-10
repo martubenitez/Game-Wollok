@@ -1,0 +1,33 @@
+import enemy.*
+import wollok.game.*
+import levels.*
+import player.*
+import objetos.*
+
+program Laberinto {
+    game.title("Laberinto")
+    game.height(20)
+    game.width(20)
+    game.cellSize(25)
+    game.boardGround("menu.png")
+    
+    keyboard.enter().onPressDo({admNiveles.iniciarJuego()})
+    
+    keyboard.up().onPressDo({player.mover(player.position().up(1), "arriba")})
+
+    keyboard.left().onPressDo({player.mover(player.position().left(1), "izquierda")})
+
+    keyboard.right().onPressDo({player.mover(player.position().right(1), "derecha")})
+
+    keyboard.down().onPressDo({player.mover(player.position().down(1), "abajo")})
+
+    keyboard.space().onPressDo({player.interactuarConObjeto()})
+
+    keyboard.r().onPressDo({admNiveles.reiniciarJuego()})
+
+    game.onTick(1000, "mover-enemigo", {admNiveles.nivelActual().enemigos().forEach({ enemigo => enemigo.findPlayer() })})
+
+    game.start()
+
+    
+}
